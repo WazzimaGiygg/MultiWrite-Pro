@@ -52,6 +52,13 @@ function editorReducer(state: EditorState, action: EditorAction): EditorState {
     case 'SET_STATE':
         return { ...state, ...action.payload };
 
+    case 'NEW_DOCUMENT':
+        return {
+            ...initialState,
+            autoSave: state.autoSave,
+            spellCheck: state.spellCheck,
+        };
+
     case 'ADD_TAB': {
         const newTabId = state.nextTabId;
         const newPageId = state.nextPageId;
@@ -186,7 +193,7 @@ function editorReducer(state: EditorState, action: EditorAction): EditorState {
         return state;
   }
   
-  if (action.type !== 'SET_STATE' && action.type !== 'UPDATE_SAVE_TIME') {
+  if (action.type !== 'SET_STATE' && action.type !== 'UPDATE_SAVE_TIME' && action.type !== 'NEW_DOCUMENT') {
     newState.lastSaveTime = new Date().toISOString();
   }
   return newState;

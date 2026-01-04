@@ -42,6 +42,7 @@ export interface EditorState {
 
 export type EditorAction =
   | { type: 'SET_STATE'; payload: Partial<EditorState> }
+  | { type: 'NEW_DOCUMENT' }
   | { type: 'ADD_TAB' }
   | { type: 'CLOSE_TAB'; payload: { tabId: number } }
   | { type: 'SWITCH_TAB'; payload: { tabId: number } }

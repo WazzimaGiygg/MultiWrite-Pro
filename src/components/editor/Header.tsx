@@ -12,7 +12,9 @@ export default function Header() {
   }
 
   const handleNew = () => {
-    dispatch({ type: 'ADD_TAB' });
+    if (confirm('Are you sure you want to start a new document? This will close all current tabs.')) {
+      dispatch({ type: 'NEW_DOCUMENT' });
+    }
   };
 
   return (
