@@ -235,25 +235,74 @@ function LoadModal() {
 function PrintPreviewModal() {
     const { state, dispatch } = useEditor();
     const [previewHtml, setPreviewHtml] = useState('');
+    const [printStyles, setPrintStyles] = useState('');
 
     useEffect(() => {
         if (state.modalState.printPreview) {
             const doc = state.documents[state.currentTabId];
+            if (!doc) return;
             const page = doc.pages[doc.activePage];
-            const printContent = `
-                <div style="font-family: 'Inter', sans-serif;">
-                    <h1 style="color: #333; border-bottom: 1px solid #ccc; padding-bottom: 10px;">${doc.name}</h1>
-                    <h2 style="color: #555;">${page.title}</h2>
-                    <div class="prose">${page.content}</div>
-                </div>
-            `;
-            setPreviewHtml(printContent);
+            if (!page) return;
+
+            // Fetch CSS content for printing
+            fetch('/src/app/globals.css')
+              .then(response => response.text())
+              .then(css => {
+                const tailwindCss = Array.from(document.styleSheets).reduce((acc, sheet) => {
+                  try {
+                    return acc + Array.from(sheet.cssRules).map(rule => rule.cssText).join('\n');
+                  } catch (e) { return acc; }
+                }, '');
+
+                const printCss = `
+                    @media print {
+                        body { 
+                            background-color: white !important; 
+                        }
+                        #print-preview-content {
+                           color: black !important;
+                           background-color: ${page.backgroundColor} !important;
+                        }
+                        h1, h2, h3, h4, h5, h6 {
+                            color: var(--primary) !important;
+                        }
+                    }
+                    ${css}
+                    ${tailwindCss}
+                `;
+                setPrintStyles(printCss);
+                
+                const printContent = `
+                    <div style="font-family: 'Inter', sans-serif; background-color: ${page.backgroundColor};">
+                        <h1>${doc.name}</h1>
+                        <h2>${page.title}</h2>
+                        <div class="prose dark:prose-invert">${page.content}</div>
+                    </div>
+                `;
+                setPreviewHtml(printContent);
+            });
         }
     }, [state.modalState.printPreview, state.documents, state.currentTabId]);
 
     const handlePrint = () => {
+        const printWindow = window.open('', '_blank');
+        if (printWindow) {
+            printWindow.document.write(`
+                <html>
+                    <head>
+                        <title>Print - ${state.documents[state.currentTabId]?.name}</title>
+                        <style>${printStyles}</style>
+                    </head>
+                    <body>
+                        ${previewHtml}
+                    </body>
+                </html>
+            `);
+            printWindow.document.close();
+            printWindow.focus();
+            printWindow.print();
+        }
         dispatch({ type: 'SET_MODAL_STATE', payload: { printPreview: false } });
-        setTimeout(() => window.print(), 100);
     }
 
     return (
@@ -263,7 +312,7 @@ function PrintPreviewModal() {
                     <DialogTitle>Print Preview</DialogTitle>
                 </DialogHeader>
                 <ScrollArea className="h-[60vh] my-4">
-                    <div id="print-preview-content" className="p-4 bg-white text-black rounded-sm" dangerouslySetInnerHTML={{ __html: previewHtml }} />
+                    <div id="print-preview-content" className="p-4 bg-white text-black rounded-sm prose" dangerouslySetInnerHTML={{ __html: previewHtml }} />
                 </ScrollArea>
                 <DialogFooter>
                     <Button type="button" variant="secondary" onClick={() => dispatch({ type: 'SET_MODAL_STATE', payload: { printPreview: false } })}>Cancel</Button>

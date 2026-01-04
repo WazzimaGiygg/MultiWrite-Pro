@@ -168,12 +168,27 @@ function editorReducer(state: EditorState, action: EditorAction): EditorState {
 
     case 'SET_EDITOR_REF':
         return { ...state, editorRef: action.payload };
+        
+    case 'UPDATE_SAVE_TIME':
+        return { ...state, lastSaveTime: new Date().toISOString() };
+
+    case 'ADD_IMPORTED_DOC': {
+        const { doc, tabId } = action.payload;
+        newState.documents = { ...state.documents, [tabId]: doc };
+        newState.currentTabId = tabId;
+        newState.nextTabId = Math.max(state.nextTabId, tabId + 1);
+        const maxPageId = Math.max(...Object.keys(doc.pages).map(Number));
+        newState.nextPageId = Math.max(state.nextPageId, maxPageId + 1);
+        break;
+    }
 
     default:
         return state;
   }
   
-  newState.lastSaveTime = new Date().toISOString();
+  if (action.type !== 'SET_STATE' && action.type !== 'UPDATE_SAVE_TIME') {
+    newState.lastSaveTime = new Date().toISOString();
+  }
   return newState;
 }
 

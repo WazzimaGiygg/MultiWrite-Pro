@@ -42,7 +42,7 @@ export interface EditorState {
 
 export type EditorAction =
   | { type: 'SET_STATE'; payload: Partial<EditorState> }
-  | { type: 'ADD_TAB'; payload: { open: boolean } }
+  | { type: 'ADD_TAB' }
   | { type: 'CLOSE_TAB'; payload: { tabId: number } }
   | { type: 'SWITCH_TAB'; payload: { tabId: number } }
   | { type: 'UPDATE_DOC_META'; payload: Partial<Pick<Document, 'name' | 'author'>> }

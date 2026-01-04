@@ -11,6 +11,10 @@ export default function Header() {
     dispatch({ type: 'SET_MODAL_STATE', payload: { printPreview: true } });
   }
 
+  const handleNew = () => {
+    dispatch({ type: 'ADD_TAB' });
+  };
+
   return (
     <header className="bg-card p-3 px-4 md:px-6 border-b flex justify-between items-center flex-shrink-0 shadow-sm">
       <div className="flex items-center gap-3">
@@ -18,7 +22,7 @@ export default function Header() {
         <h1 className="text-xl md:text-2xl font-semibold text-foreground tracking-tight">MultiWrite Pro</h1>
       </div>
       <div className="flex items-center gap-2">
-        <Button variant="ghost" size="sm" onClick={() => dispatch({ type: 'ADD_TAB', payload: { open: true } })}>
+        <Button variant="ghost" size="sm" onClick={handleNew}>
           <File className="mr-2" />
           New
         </Button>
