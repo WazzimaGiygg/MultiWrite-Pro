@@ -9,7 +9,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
-import { useEditorCommands } from '@/hooks/useEditorCommands';
+import { useEditorCommands } from '@/hooks/use-editor-commands';
 import {
   Bold,
   Italic,

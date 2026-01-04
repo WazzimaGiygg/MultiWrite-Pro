@@ -5,7 +5,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useEditor } from "@/contexts/EditorContext";
-import { useEditorCommands } from "@/hooks/useEditorCommands";
+import { useEditorCommands } from "@/hooks/use-editor-commands";
 import { contextualWritingAssistant } from "@/ai/flows/contextual-writing-assistant";
 import { useState, useEffect } from "react";
 import { ScrollArea } from "../ui/scroll-area";
